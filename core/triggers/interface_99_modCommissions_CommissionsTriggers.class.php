@@ -210,7 +210,49 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 					return 0;
 				}
 				// calcul de la prime
-				echo "HOYEEEEE";die;
+				$facture = new Facture($this->db);
+				$facture->fetch($object->id);
+				$socid = $facture->socid;
+				$total_ttc = $facture->total_ttc;
+				// recuperation des commerciaux de cette societe
+				$sql = "SELECT fk_user FROM " . MAIN_DB_PREFIX . "societe_commerciaux WHERE fk_soc = " . $socid;
+				$resql = $this->db->query($sql);
+				if ($resql) {
+					while ($obj = $this->db->fetch_object($resql)){
+						$user_id = $obj->fk_user;
+						$sales_rep = new User($this->db);
+						$sales_rep->fetch($user_id);
+						// sales representative commission type
+						// print_r($sales_rep->array_options['options_type_commission']);exit;
+						$type_commission = $sales_rep->array_options['options_type_commission'];
+						$commission_rate = 0;
+						switch($type_commission) {
+							case 'fixe' :
+								$commission = $total_ttc * (5 / 100);
+								break;
+								case 'palier' :
+									if($total_ttc <= 10000){
+										$commission = $total_ttc * (7 / 100);
+									}elseif($total_ttc <= 50000){
+										$commission = $total_ttc * (10 / 100);
+									}else{
+										$commission = $total_ttc * (12 / 100);
+										}
+										break;
+								case 'exceptionnel' :
+									$commission = $total_ttc * (50 / 100);
+								break;
+								default :
+								$commission = 0;
+							
+						}
+
+						print $commission;exit;
+					}
+				}
+				
+
+				print_r($facture->socid);exit;
 			//case 'LINEBILL_INSERT':
 			//case 'LINEBILL_MODIFY':
 			//case 'LINEBILL_DELETE':
