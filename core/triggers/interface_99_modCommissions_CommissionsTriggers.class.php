@@ -205,7 +205,12 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 			//case 'BILL_SENTBYMAIL':
 			//case 'BILL_CANCEL':
 			//case 'BILL_DELETE':
-			//case 'BILL_PAYED':
+			case 'BILL_PAYED':
+				if($object->array_options['options_exclure_primes'] == 1){
+					return 0;
+				}
+				// calcul de la prime
+				echo "HOYEEEEE";die;
 			//case 'LINEBILL_INSERT':
 			//case 'LINEBILL_MODIFY':
 			//case 'LINEBILL_DELETE':

@@ -54,7 +54,7 @@ class modCommissions extends DolibarrModules
 
 		// Family can be 'base' (core modules),'crm','financial','hr','projects','products','ecm','technic' (transverse modules),'interface' (link with external tools),'other','...'
 		// It is used to group modules by family in module setup page
-		$this->family = "other";
+		$this->family = "crm";
 
 		// Module position in the family on 2 digits ('01', '10', '20', ...)
 		$this->module_position = '90';
@@ -92,7 +92,7 @@ class modCommissions extends DolibarrModules
 		// Define some features supported by module (triggers, login, substitutions, menus, css, etc...)
 		$this->module_parts = array(
 			// Set this to 1 if module has its own trigger directory (core/triggers)
-			'triggers' => 0,
+			'triggers' => 1,
 			// Set this to 1 if module has its own login method file (core/login)
 			'login' => 0,
 			// Set this to 1 if module has its own substitution function file (core/substitutions)
@@ -368,21 +368,21 @@ class modCommissions extends DolibarrModules
 			'user' => 2,
 			'object' => 'CommissionsObjectif'
 		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=commissions,fk_leftmenu=commissionsobjectif',
-			'type' => 'left',
-			'titre' => 'New CommissionsObjectif',
-			'mainmenu' => 'commissions',
-			'leftmenu' => 'commissions_commissionsobjectif_new',
-			'url' => '/commissions/commissionsobjectif_card.php?action=create',
-			'langs' => 'commissions@commissions',
-			'position' => 1000 + $r,
-			'enabled' => 'isModEnabled("commissions")',
-			'perms' => '$user->hasRight("commissions", "commissionsobjectif", "write")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'CommissionsObjectif'
-		);
+		// $this->menu[$r++] = array(
+		// 	'fk_menu' => 'fk_mainmenu=commissions,fk_leftmenu=commissionsobjectif',
+		// 	'type' => 'left',
+		// 	'titre' => 'New CommissionsObjectif',
+		// 	'mainmenu' => 'commissions',
+		// 	'leftmenu' => 'commissions_commissionsobjectif_new',
+		// 	'url' => '/commissions/commissionsobjectif_card.php?action=create',
+		// 	'langs' => 'commissions@commissions',
+		// 	'position' => 1000 + $r,
+		// 	'enabled' => 'isModEnabled("commissions")',
+		// 	'perms' => '$user->hasRight("commissions", "commissionsobjectif", "write")',
+		// 	'target' => '',
+		// 	'user' => 2,
+		// 	'object' => 'CommissionsObjectif'
+		// );
 		/* END MODULEBUILDER LEFTMENU COMMISSIONSOBJECTIF */
 		/* BEGIN MODULEBUILDER LEFTMENU MYOBJECT */
 		/*
@@ -524,10 +524,10 @@ class modCommissions extends DolibarrModules
 		}
 
 		// Create extrafields during init
-		//include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
-		//$extrafields = new ExtraFields($this->db);
-		//$result0=$extrafields->addExtraField('commissions_separator1', "Separator 1", 'separator', 1,  0, 'thirdparty',   0, 0, '', array('options'=>array(1=>1)), 1, '', 1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
-		//$result1=$extrafields->addExtraField('commissions_myattr1', "New Attr 1 label", 'boolean', 1,  3, 'thirdparty',   0, 0, '', '', 1, '', -1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
+		include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
+		$extrafields = new ExtraFields($this->db);
+		$result0=$extrafields->addExtraField('exclure_primes', "Exclure du calcul des primes", 'boolean', 100,  '', 'facture',   0, 0, 0, '', 1, '', 1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
+		$result1=$extrafields->addExtraField('type_commission', "Type de commission", 'select', 100,  '', 'user',   0, 0, 'fixe', array('options'=>array('fixe'=>'Taux fixe','palier'=>'Calcul par palier','exceptionnel'=>'Profil exceptionnel')), 1, '', -1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
 		//$result2=$extrafields->addExtraField('commissions_myattr2', "New Attr 2 label", 'varchar', 1, 10, 'project',      0, 0, '', '', 1, '', -1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
 		//$result3=$extrafields->addExtraField('commissions_myattr3', "New Attr 3 label", 'varchar', 1, 10, 'bank_account', 0, 0, '', '', 1, '', -1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
 		//$result4=$extrafields->addExtraField('commissions_myattr4', "New Attr 4 label", 'select',  1,  3, 'thirdparty',   0, 1, '', array('options'=>array('code1'=>'Val1','code2'=>'Val2','code3'=>'Val3')), 1,'', -1, 0, '', '', 'commissions@commissions', 'isModEnabled("commissions")');
