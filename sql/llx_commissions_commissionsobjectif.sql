@@ -17,11 +17,9 @@
 CREATE TABLE llx_commissions_commissionsobjectif(
 	-- BEGIN MODULEBUILDER FIELDS
 	rowid integer AUTO_INCREMENT PRIMARY KEY NOT NULL, 
-	ref varchar(128) NOT NULL, 
+	ref varchar(128) DEFAULT '(PROV)' NOT NULL, 
 	label varchar(255), 
 	amount double DEFAULT NULL, 
-	qty real, 
-	fk_soc integer, 
 	fk_project integer, 
 	description text, 
 	note_public text, 
@@ -33,6 +31,9 @@ CREATE TABLE llx_commissions_commissionsobjectif(
 	last_main_doc varchar(255), 
 	import_key varchar(14), 
 	model_pdf varchar(255), 
-	status integer NOT NULL
+	status integer NOT NULL, 
+	fk_user integer, 
+	fk_facture integer, 
+	commission_rate double(28,4)
 	-- END MODULEBUILDER FIELDS
 ) ENGINE=innodb;

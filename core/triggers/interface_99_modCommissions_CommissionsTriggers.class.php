@@ -218,6 +218,7 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 				$sql = "SELECT fk_user FROM " . MAIN_DB_PREFIX . "societe_commerciaux WHERE fk_soc = " . $socid;
 				$resql = $this->db->query($sql);
 				if ($resql) {
+					//
 					while ($obj = $this->db->fetch_object($resql)){
 						$user_id = $obj->fk_user;
 						$sales_rep = new User($this->db);
@@ -226,33 +227,51 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 						// print_r($sales_rep->array_options['options_type_commission']);exit;
 						$type_commission = $sales_rep->array_options['options_type_commission'];
 						$commission_rate = 0;
+						$commission = 0;
+
 						switch($type_commission) {
 							case 'fixe' :
-								$commission = $total_ttc * (5 / 100);
+								$commission_rate = 5 /100;
+								$commission = $total_ttc * $commission_rate;
 								break;
-								case 'palier' :
-									if($total_ttc <= 10000){
-										$commission = $total_ttc * (7 / 100);
-									}elseif($total_ttc <= 50000){
-										$commission = $total_ttc * (10 / 100);
-									}else{
-										$commission = $total_ttc * (12 / 100);
-										}
-										break;
-								case 'exceptionnel' :
-									$commission = $total_ttc * (50 / 100);
-								break;
-								default :
+							case 'palier' :
+								if($total_ttc <= 10000){
+									$commission_rate = 7 / 100;
+									$commission = $total_ttc * $commission_rate ;
+								}elseif($total_ttc <= 50000){
+									$commission_rate = 10 / 100;
+									$commission = $total_ttc * $commission_rate;
+								}elseif($total_ttc <= 100000){
+									$commission_rate = 12 / 100;
+									$commission = $total_ttc * $commission_rate;
+									}
+									break;
+							case 'exceptionnel' :
+								$commission_rate = 50 / 100;
+								$commission = $total_ttc * $commission_rate;
+							break;
+							default :
+								$commission_rate = 0;
 								$commission = 0;
 							
 						}
 
-						print $commission;exit;
+						dol_include_once('/commissions/class/commissionsobjectif.class.php');
+						$commission_object = new CommissionsObjectif($this->db);
+						$commission_object->date_creation = dol_now();
+						$commission_object->ref = $commission_object->getNextNumRef();
+						$commission_object->fk_user = $user_id;
+						$commission_object->fk_facture = $facture->id;
+						$commission_object->amount = $commission;
+						$commission_object->commission_rate = $commission_rate;
+						$commission_object->create($user);
+
+						
 					}
 				}
 				
 
-				print_r($facture->socid);exit;
+				// print_r($facture->socid);exit;
 			//case 'LINEBILL_INSERT':
 			//case 'LINEBILL_MODIFY':
 			//case 'LINEBILL_DELETE':

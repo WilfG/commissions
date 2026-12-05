@@ -12,9 +12,9 @@ ModuleCommissionsDesc = Commissions description
 #
 # Admin page
 #
-CommissionsSetup = Commissions setup
+CommissionsSetup = Configuration des Commissions
 Settings = Settings
-CommissionsSetupPage = Commissions setup page
+CommissionsSetupPage = Page de Configuration des Commissions
 NewSection=New section
 COMMISSIONS_MYPARAM1 = My param 1
 COMMISSIONS_MYPARAM1Tooltip = My param 1 tooltip
@@ -40,3 +40,13 @@ MyPageName = My page name
 #
 MyWidget = My widget
 MyWidgetDescription = My widget description
+
+# Cles pour Commissions
+COMMISSIONS_TAUX_FIXE = Commission Fixe (%)
+COMMISSIONS_PALIER_1_MAX = Commission maximale du palier 1 (ex : <=10000)
+COMMISSIONS_PALIER_1_RATE = Taux du palier 1 (%)
+COMMISSIONS_PALIER_2_MAX = Commission maximale du palier 2 (ex : <=50000)
+COMMISSIONS_PALIER_2_RATE = Taux du palier 2 (%)
+COMMISSIONS_PALIER_3_MAX = Commission maximale du palier 3 (ex : <=100000)
+COMMISSIONS_PALIER_3_RATE = Taux du palier 3 (%)
+COMMISSIONS_EXCEPTIONNEL = Commission Exceptionnel (%)

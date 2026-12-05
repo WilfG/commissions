@@ -1,0 +1,45 @@
+# Translation file
+
+#
+# Generic
+#
+
+# Module label 'ModuleCommissionsName'
+ModuleCommissionsName = Commissions
+# Module description 'ModuleCommissionsDesc'
+ModuleCommissionsDesc = Commissions description
+
+#
+# Admin page
+#
+CommissionsSetup = Commissions setup
+Settings = Settings
+CommissionsSetupPage = Commissions setup page
+NewSection=New section
+COMMISSIONS_MYPARAM1 = My param 1
+COMMISSIONS_MYPARAM1Tooltip = My param 1 tooltip
+COMMISSIONS_MYPARAM2=My param 2
+COMMISSIONS_MYPARAM2Tooltip=My param 2 tooltip
+
+
+#
+# About page
+#
+About = About
+CommissionsAbout = About Commissions
+CommissionsAboutPage = Commissions about page
+
+#
+# Sample page
+#
+CommissionsArea = Home Commissions
+MyPageName = My page name
+
+#
+# Sample widget
+#
+MyWidget = My widget
+MyWidgetDescription = My widget description
+
+CommissionsSetup = Configuration du module Commission
+CommissionsSetupPage = Page de Configuration du module Commission

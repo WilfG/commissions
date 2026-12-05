@@ -17,7 +17,6 @@
 -- BEGIN MODULEBUILDER INDEXES
 ALTER TABLE llx_commissions_commissionsobjectif ADD INDEX idx_commissions_commissionsobjectif_rowid (rowid);
 ALTER TABLE llx_commissions_commissionsobjectif ADD UNIQUE INDEX uk_commissions_commissionsobjectif_ref (ref);
-ALTER TABLE llx_commissions_commissionsobjectif ADD INDEX idx_commissions_commissionsobjectif_fk_soc (fk_soc);
 ALTER TABLE llx_commissions_commissionsobjectif ADD INDEX idx_commissions_commissionsobjectif_fk_project (fk_project);
 ALTER TABLE llx_commissions_commissionsobjectif ADD INDEX idx_commissions_commissionsobjectif_status (status);
 -- END MODULEBUILDER INDEXES
