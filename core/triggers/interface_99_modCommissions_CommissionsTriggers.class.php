@@ -218,7 +218,15 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 				$sql = "SELECT fk_user FROM " . MAIN_DB_PREFIX . "societe_commerciaux WHERE fk_soc = " . $socid;
 				$resql = $this->db->query($sql);
 				if ($resql) {
-					//
+					// get constants from the database
+					$commission_taux_fixe = getDolGlobalString('COMMISSIONS_TAUX_FIXE') ? getDolGlobalString('COMMISSIONS_TAUX_FIXE') : 0;
+					$palier_1_max = getDolGlobalString('COMMISSIONS_PALIER_1_MAX') ? getDolGlobalString('COMMISSIONS_PALIER_1_MAX') : 0;
+					$palier_1_rate = getDolGlobalString('COMMISSIONS_PALIER_1_RATE') ? getDolGlobalString('COMMISSIONS_PALIER_1_RATE') : 0;
+					$palier_2_max = getDolGlobalString('COMMISSIONS_PALIER_2_MAX') ? getDolGlobalString('COMMISSIONS_PALIER_2_MAX') : 0;
+					$palier_2_rate = getDolGlobalString('COMMISSIONS_PALIER_2_RATE') ? getDolGlobalString('COMMISSIONS_PALIER_2_RATE') : 0;
+					$palier_3_max = getDolGlobalString('COMMISSIONS_PALIER_3_MAX') ? getDolGlobalString('COMMISSIONS_PALIER_3_MAX') : 0;
+					$palier_3_rate = getDolGlobalString('COMMISSIONS_PALIER_3_RATE') ? getDolGlobalString('COMMISSIONS_PALIER_3_RATE') : 0;
+					$exceptionnel_rate = getDolGlobalString('COMMISSIONS_EXCEPTIONNEL') ? getDolGlobalString('COMMISSIONS_EXCEPTIONNEL') : 0;
 					while ($obj = $this->db->fetch_object($resql)){
 						$user_id = $obj->fk_user;
 						$sales_rep = new User($this->db);
@@ -231,23 +239,23 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 
 						switch($type_commission) {
 							case 'fixe' :
-								$commission_rate = 5 /100;
+								$commission_rate = $commission_taux_fixe / 100;
 								$commission = $total_ttc * $commission_rate;
 								break;
 							case 'palier' :
-								if($total_ttc <= 10000){
-									$commission_rate = 7 / 100;
+								if($total_ttc <= $palier_1_max){
+									$commission_rate = $palier_1_rate / 100;
 									$commission = $total_ttc * $commission_rate ;
-								}elseif($total_ttc <= 50000){
-									$commission_rate = 10 / 100;
+								}elseif($total_ttc <= $palier_2_max){
+									$commission_rate = $palier_2_rate / 100;
 									$commission = $total_ttc * $commission_rate;
-								}elseif($total_ttc <= 100000){
-									$commission_rate = 12 / 100;
+								}elseif($total_ttc <= $palier_3_max){
+									$commission_rate = $palier_3_rate / 100;
 									$commission = $total_ttc * $commission_rate;
 									}
 									break;
 							case 'exceptionnel' :
-								$commission_rate = 50 / 100;
+								$commission_rate = $exceptionnel_rate / 100;
 								$commission = $total_ttc * $commission_rate;
 							break;
 							default :
