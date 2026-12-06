@@ -102,12 +102,53 @@ if (!empty($user->socid) && $user->socid > 0) {
 //	accessforbidden('Must be admin');
 //}
 
+$timestamp = dol_now();
+$currentDate = dol_getdate($timestamp);
+$currentYear = $currentDate['year'];
+$currentMonth = $currentDate['mon'];
+$nextMonth = $currentMonth == 12 ? dol_get_first_day($currentYear + 1, 1) : dol_get_first_day($currentYear, $currentMonth + 1);
+$dateStartMonth = $db->escape($db->idate(dol_get_first_day($currentYear, $currentMonth)));
+$dateStartNextMonth = $db->escape($db->idate($nextMonth));
+$dateStartYear = $db->escape($db->idate(dol_get_first_day($currentYear, 1)));
+$dateStartNextYear = $db->escape($db->idate(dol_get_first_day($currentYear + 1, 1)));
 
 /*
  * Actions
  */
+// Summary bloc
+$sqlDashboardStats = "SELECT SUM(CASE WHEN c.date_creation >= '" . $dateStartMonth . "' AND c.date_creation < '" . $dateStartNextMonth . "' THEN c.amount ELSE 0 END) AS amount_month";
+$sqlDashboardStats .= ", SUM(CASE WHEN c.date_creation >= '" . $dateStartYear . "' AND c.date_creation < '" . $dateStartNextYear . "' THEN c.amount ELSE 0 END) AS amount_year";
+$sqlDashboardStats .= ", SUM(CASE WHEN c.date_creation >= '" . $dateStartMonth . "' AND c.date_creation < '" . $dateStartNextMonth . "' THEN 1 ELSE 0 END) AS count_month";
+$sqlDashboardStats .= ", COUNT(DISTINCT CASE WHEN c.date_creation >= '" . $dateStartMonth . "' AND c.date_creation < '" . $dateStartNextMonth . "' THEN c.fk_user ELSE 0 END) AS salespeople_month";
+$sqlDashboardStats .= " FROM " . MAIN_DB_PREFIX . "commissions_commissionsobjectif AS c";
+$sqlDashboardStats .= " INNER JOIN " . MAIN_DB_PREFIX . "facture AS f ON f.rowid = c.fk_facture";
+$sqlDashboardStats .= " WHERE f.entity IN (" . getEntity('facture') . ") AND c.status <> 9";
 
-// None
+$resqlDashboardStats = $db->query($sqlDashboardStats);
+
+if (!$resqlDashboardStats) {
+	dol_print_error($db);
+}
+
+$resqlDashboardStats = $db->fetch_object($resqlDashboardStats);
+$amountMonth = (float) $resqlDashboardStats->amount_month;
+$amountYear = (float) $resqlDashboardStats->amount_year;
+$countMonth = (int) $resqlDashboardStats->count_month;
+$salespeopleMonth = (int) $resqlDashboardStats->salespeople_month;
+
+// Recents commission board
+$sqlDashboardRecents = "SELECT c.rowid, c.date_creation, c.amount, c.fk_facture, c.fk_user, f.ref AS invoice_ref, u.firstname, u.lastname";
+$sqlDashboardRecents .= " FROM ". MAIN_DB_PREFIX . "commissions_commissionsobjectif AS c";
+$sqlDashboardRecents .= " INNER JOIN ". MAIN_DB_PREFIX ."facture AS f ON f.rowid = c.fk_facture";
+$sqlDashboardRecents .= " LEFT JOIN ". MAIN_DB_PREFIX . "user AS u ON u.rowid = c.fk_user AND u.entity IN (" . getEntity('user') . ")";
+$sqlDashboardRecents .= " WHERE f.entity IN (" . getEntity('facture') . ") AND c.status <> 9";
+$sqlDashboardRecents .= " ORDER BY c.date_creation DESC, c.rowid DESC";
+$sqlDashboardRecents .= $db->plimit(10, 1);
+
+$resqlDashboardRecents = $db->query($sqlDashboardRecents);
+if (!$sqlDashboardRecents) {
+	dol_print_error($db);
+}
 
 
 /*
@@ -117,11 +158,42 @@ if (!empty($user->socid) && $user->socid > 0) {
 $form = new Form($db);
 $formfile = new FormFile($db);
 
-llxHeader("", $langs->trans("CommissionsArea"), '', '', 0, 0, '', '', '', 'mod-commissions page-index');
+llxHeader("", $langs->trans("DashboardCommission"), '', '', 0, 0, '', '', '', 'mod-commissions page-index');
 
-print load_fiche_titre($langs->trans("CommissionsArea"), '', 'commissions.png@commissions');
+print load_fiche_titre($langs->trans("DashboardCommission"), '', 'commissions.png@commissions');
 
-print '<div class="fichecenter"><div class="fichethirdleft">';
+print '<div class="fichecenter"><div class="fichethirdleft">'; ?>
+<table class="tagtable liste" id="we-recommend-always-adding-a-unique-identifier" >
+
+	<!-- Table header -->
+	<thead>
+		<tr class="liste_titre">
+			<th class="wrapcolumntitle left liste_titre" data-col="ProductRef " colspan="2" title="<?php echo dol_escape_htmltag($langs->trans('ProductRef')); ?>"><?php echo "Synthese" ?></th>
+		</tr>
+	</thead>
+
+	<tbody>
+		<!-- Data lines -->
+		<tr class="oddeven">
+			<td class="left" data-col="ProductRef" >Montant des commissions du mois</td> <td><?=  $amountMonth ?></td>
+		</tr>
+		<tr class="oddeven">
+			<td class="left" data-col="ProductRef" >Montant des commissions de l'annee</td><td><?=  $amountYear ?></td>
+		</tr>
+		<tr class="oddeven">
+				<td class="left" data-col="qty" >Commissions generees ce mois</td> <td> <?= $countMonth ?></td>
+		</tr>
+		<tr class="oddeven">
+			<td class="left" data-col="qty" >Commerciaux commissionnes ce mois</td> <td> <?= $salespeopleMonth  ?></td>
+		</tr>
+		
+	</tbody>
+
+	
+
+</table>
+
+<?php
 
 
 /* BEGIN MODULEBUILDER DRAFT MYOBJECT
@@ -196,7 +268,44 @@ if (isModEnabled('commissions') && $user->hasRight('commissions', 'read')) {
 END MODULEBUILDER DRAFT MYOBJECT */
 
 
-print '</div><div class="fichetwothirdright">';
+print '</div><div class="fichetwothirdright">'; ?>
+
+<table class="tagtable liste" id="we-recommend-always-adding-a-unique-identifier" >
+
+	<!-- Table header -->
+	<thead>
+		<tr class="liste_titre">
+			<th>Commission recentes</th>
+			<th>Commercial</th>
+			<th>Facture</th>
+			<th>Montant</th>
+		</tr>
+	</thead>
+
+	<tbody>
+		<!-- Data lines -->
+		 <?php
+		  if($db->num_rows($resqlDashboardRecents) > 0) {; 
+		   while($obj = $db->fetch_object($resqlDashboardRecents)){
+			$salesperson = $obj->firstname . ' ' . $obj->lastname;
+		  ?>
+		<tr class="oddeven">
+			<td class="left" data-col="ProductRef" >commission # <?= $obj->rowid ?></td> 
+			<td><?= $salesperson ?></td>
+			<td><?= $obj->invoice_ref ?></td>
+			<td><?= $obj->amount ?></td>
+		</tr>
+		<?php
+		 	}
+		  }
+		 ?>
+	</tbody>
+
+	
+
+</table>
+
+<?php
 
 
 /* BEGIN MODULEBUILDER LASTMODIFIED MYOBJECT

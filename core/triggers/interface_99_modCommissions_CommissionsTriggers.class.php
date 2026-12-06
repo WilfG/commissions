@@ -252,8 +252,8 @@ class InterfaceCommissionsTriggers extends DolibarrTriggers
 								}elseif($total_ttc <= $palier_3_max){
 									$commission_rate = $palier_3_rate / 100;
 									$commission = $total_ttc * $commission_rate;
-									}
-									break;
+								}
+								break;
 							case 'exceptionnel' :
 								$commission_rate = $exceptionnel_rate / 100;
 								$commission = $total_ttc * $commission_rate;

@@ -50,3 +50,7 @@ COMMISSIONS_PALIER_2_RATE = Taux du palier 2 (%)
 COMMISSIONS_PALIER_3_MAX = Commission maximale du palier 3 (ex : <=100000)
 COMMISSIONS_PALIER_3_RATE = Taux du palier 3 (%)
 COMMISSIONS_EXCEPTIONNEL = Commission Exceptionnel (%)
+
+# Dashboard Translation
+
+DashboardCommission = Tableau de bord du module Commission
