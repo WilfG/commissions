@@ -54,3 +54,4 @@ COMMISSIONS_EXCEPTIONNEL = Commission Exceptionnel (%)
 # Dashboard Translation
 
 DashboardCommission = Tableau de bord du module Commission
+DashboardCommissionIndividual = Tableau de bord individuel
