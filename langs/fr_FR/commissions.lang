@@ -55,3 +55,4 @@ COMMISSIONS_EXCEPTIONNEL = Commission Exceptionnel (%)
 
 DashboardCommission = Tableau de bord du module Commission
 DashboardCommissionIndividual = Tableau de bord individuel
+CommissionInvoiceObjectiveEarned = Cette facture rapporte %s de cumul d'objectif a %s

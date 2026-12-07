@@ -100,12 +100,57 @@ class ActionsCommissions extends CommonHookActions
 	 * @param	HookManager			$hookmanager	Hook manager propagated to allow calling another hook
 	 * @return	int									Return integer < 0 on error, 0 on success, 1 to replace standard code
 	 */
+
+	public function tabContentViewInvoice($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+		if (in_array($parameters['currentcontext'], array('invoicecard'))) {
+			$sqlInvoiceCommissionTotals = "SELECT c.rowid, u.firstname, u.lastname, SUM(c.amount) AS amount_total";
+			$sqlInvoiceCommissionTotals .= " FROM " . MAIN_DB_PREFIX . "commissions_commissionsobjectif AS c";
+			$sqlInvoiceCommissionTotals .= " INNER JOIN ". MAIN_DB_PREFIX . "facture AS f ON f.rowid = c.fk_facture";
+			$sqlInvoiceCommissionTotals .= " INNER JOIN ". MAIN_DB_PREFIX . "user AS u ON u.rowid = c.fk_user";
+			$sqlInvoiceCommissionTotals .= " WHERE f.rowid =" . (int) $object->id;
+			$sqlInvoiceCommissionTotals .= " AND f.entity IN (". getEntity('facture') . ")";
+			$sqlInvoiceCommissionTotals .= " AND u.entity IN (". getEntity('user') . ")";
+			$sqlInvoiceCommissionTotals .= " AND c.status <> 9";
+			$sqlInvoiceCommissionTotals .= " GROUP BY c.rowid, c.fk_user, u.firstname, u.lastname";
+			$sqlInvoiceCommissionTotals .= " ORDER BY u.firstname ASC, u.lastname ASC";
+
+			$resqlInvoiceCommissionTotals = $this->db->query($sqlInvoiceCommissionTotals);
+
+			if (!$resqlInvoiceCommissionTotals) {
+				dol_syslog(__METHOD__ . "SQL query failed:" . $this->db->error(), LOG_ERR);
+				setEventMessage("Impossible de charger le cumul d'objectif de cette facture");
+				return 0;
+			}
+
+			if ($this->db->num_rows($resqlInvoiceCommissionTotals) > 0) { 
+				print '<div class="info centpercent marginbottomonly">';
+					while($obj = $this->db->fetch_object($resqlInvoiceCommissionTotals)){
+						$salesperson =  $obj->firstname . ' ' . $obj->lastname;
+						print '<div>' . $langs->trans('CommissionInvoiceObjectiveEarned', $obj->amount_total, $salesperson);
+						print '</div>';
+					}
+				print '</div>';
+			}
+
+		}
+	}
+	/**
+	 * Overload the doActions function : replacing the parent's function with the one below
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			The object to process (an invoice if you are in invoice module, a propale in propale's module, etc...)
+	 * @param	?string				$action			Current action (if set). Generally create or edit or null
+	 * @param	HookManager			$hookmanager	Hook manager propagated to allow calling another hook
+	 * @return	int									Return integer < 0 on error, 0 on success, 1 to replace standard code
+	 */
 	public function doActions($parameters, &$object, &$action, $hookmanager)
 	{
 		$error = 0; // Error counter
-
+		// print_r($parameters['currentcontext']); exit;
 		/* print_r($parameters); print_r($object); echo "action: " . $action; */
-		if (in_array($parameters['currentcontext'], array('somecontext1', 'somecontext2'))) {	    // do something only for the context 'somecontext1' or 'somecontext2'
+		if (in_array($parameters['currentcontext'], array('invoicecard', 'somecontext2'))) {	    // do something only for the context 'somecontext1' or 'somecontext2'
 			// Do what you want here...
 			// You can for example load and use call global vars like $fieldstosearchall to overwrite them, or update the database depending on $action and GETPOST values.
 
